@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-08",
+  "mock_url": "https://e4f8c67c-03a7-4bb9-957e-91f4d3beddff.mock.pstmn.io",
+  "scenarios": 13,
+  "assertions": 39,
+  "failures": 0,
+  "results": [
+    {
+      "request": "Login",
+      "example": "Success - Login",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Login",
+      "example": "Error - Invalid credentials",
+      "status": 401,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Get All Pets",
+      "example": "Success - With pets",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Get All Pets",
+      "example": "Success - Empty list",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Create Pet",
+      "example": "Success - Pet created",
+      "status": 201,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Create Pet",
+      "example": "Error - Pet validation",
+      "status": 400,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Update Pet",
+      "example": "Success - Pet updated",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Update Pet",
+      "example": "Error - Update not found",
+      "status": 404,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Delete Pet",
+      "example": "Success - Pet deleted",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Delete Pet",
+      "example": "Error - Delete not found",
+      "status": 404,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Get Action Types",
+      "example": "Success - Action types",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Get Action Types",
+      "example": "Success - Feed type",
+      "status": 200,
+      "assertions": 3,
+      "failures": []
+    },
+    {
+      "request": "Get Action Types",
+      "example": "Error - Unknown action code",
+      "status": 400,
+      "assertions": 3,
+      "failures": []
+    }
+  ]
+}

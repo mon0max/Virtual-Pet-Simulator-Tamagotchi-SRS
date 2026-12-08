@@ -1,0 +1,890 @@
+{
+  "info": {
+    "_postman_id": "cce6035e-cfc4-4984-bd02-da1f9d8b82f3",
+    "name": "Tamagotchi API",
+    "description": "Коллекция тестирования API симулятора питомца. Mock Server возвращает сохранённые Examples. Запросы не изменяют приложение и БД.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60788180",
+    "_collection_link": "https://go.postman.co/collection/60788180-cce6035e-cfc4-4984-bd02-da1f9d8b82f3?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"auth_token\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - Login\": 200, \"Error - Invalid credentials\": 401};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Login response structure\", () => { pm.expect(tamagotchiResult.token).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.user_id).to.be.a(\"number\"); });",
+                  "pm.environment.set(\"auth_token\", tamagotchiResult.token); pm.environment.set(\"user_id\", tamagotchiResult.user_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{login_example}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_owner_1\",\n  \"password\": \"mock-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login?username=demo_owner_1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "demo_owner_1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - Login",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"demo_owner_1\",\n  \"password\": \"mock-password\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login?username=demo_owner_1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ],
+                  "query": [
+                    {
+                      "key": "username",
+                      "value": "demo_owner_1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"token\": \"tamagotchi-mock-token\",\n  \"user_id\": 1,\n  \"username\": \"demo_owner_1\",\n  \"message\": \"Login successful\"\n}"
+            },
+            {
+              "name": "Error - Invalid credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"unknown\",\n  \"password\": \"wrong\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login?username=unknown",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ],
+                  "query": [
+                    {
+                      "key": "username",
+                      "value": "unknown"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Invalid credentials\",\n  \"code\": \"AUTH_ERROR\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pets Management",
+      "item": [
+        {
+          "name": "Get All Pets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - With pets\": 200, \"Success - Empty list\": 200};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Pets array and state\", () => { pm.expect(tamagotchiResult.pets).to.be.an(\"array\"); tamagotchiResult.pets.forEach(p => { pm.expect(p.pet_id).to.be.a(\"number\"); pm.expect(p.name).to.be.a(\"string\"); [\"satiety\",\"hydration\",\"happiness\",\"energy\"].forEach(k => pm.expect(p[k]).to.be.within(0,100)); }); if (selected === \"Success - Empty list\") pm.expect(tamagotchiResult.pets).to.be.empty; else pm.expect(tamagotchiResult.pets).not.to.be.empty; });",
+                  "if (tamagotchiResult.pets.length) pm.environment.set(\"pet_id\", tamagotchiResult.pets[0].pet_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{list_example}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pets?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pets"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - With pets",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pets?user_id=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets"
+                  ],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"pets\": [\n    {\n      \"pet_id\": 1,\n      \"user_id\": 1,\n      \"name\": \"Мурка\",\n      \"color\": \"ginger\",\n      \"satiety\": 50,\n      \"hydration\": 50,\n      \"happiness\": 50,\n      \"energy\": 50,\n      \"created_at\": \"2026-12-08T12:00:00Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - Empty list",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pets?user_id=2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets"
+                  ],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"pets\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - Pet created\": 201, \"Error - Pet validation\": 400};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Creation response and initial state\", () => { pm.expect(tamagotchiResult.pet_id).to.be.a(\"number\"); pm.expect(tamagotchiResult.message).to.include(\"created\"); pm.expect(tamagotchiResult.pet.pet_id).to.equal(tamagotchiResult.pet_id); [\"satiety\",\"hydration\",\"happiness\",\"energy\"].forEach(k => pm.expect(tamagotchiResult.pet[k]).to.equal(50)); });",
+                  "pm.environment.set(\"created_pet_id\", tamagotchiResult.pet_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{create_example}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 1,\n  \"name\": \"Барсик\",\n  \"color\": \"gray\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pets"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - Pet created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1,\n  \"name\": \"Барсик\",\n  \"color\": \"gray\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/pets",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"pet_id\": 3,\n  \"pet\": {\n    \"pet_id\": 3,\n    \"user_id\": 1,\n    \"name\": \"Барсик\",\n    \"color\": \"gray\",\n    \"satiety\": 50,\n    \"hydration\": 50,\n    \"happiness\": 50,\n    \"energy\": 50,\n    \"created_at\": \"2026-12-08T12:00:00Z\"\n  },\n  \"message\": \"Pet created\"\n}"
+            },
+            {
+              "name": "Error - Pet validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1,\n  \"name\": \"\",\n  \"color\": \"gray\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/pets",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Validation failed\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"details\": {\n    \"name\": \"Name must contain 1 to 20 characters\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - Pet updated\": 200, \"Error - Update not found\": 404};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Update response\", () => { pm.expect(tamagotchiResult.message).to.include(\"updated\"); pm.expect(tamagotchiResult.pet.pet_id).to.equal(Number(pm.environment.get(\"created_pet_id\"))); pm.expect(tamagotchiResult.pet.name).to.equal(\"Барс\"); });",
+                  "",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{update_example}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Барс\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/pets/{{created_pet_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pets",
+                "{{created_pet_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - Pet updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Барс\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/pets/3",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets",
+                    "3"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"pet\": {\n    \"pet_id\": 3,\n    \"user_id\": 1,\n    \"name\": \"Барс\",\n    \"color\": \"gray\",\n    \"satiety\": 50,\n    \"hydration\": 50,\n    \"happiness\": 50,\n    \"energy\": 50,\n    \"created_at\": \"2026-12-08T12:00:00Z\"\n  },\n  \"message\": \"Pet updated\"\n}"
+            },
+            {
+              "name": "Error - Update not found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Барс\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/pets/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets",
+                    "999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Pet not found\",\n  \"code\": \"NOT_FOUND\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - Pet deleted\": 200, \"Error - Delete not found\": 404};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Delete response\", () => pm.expect(tamagotchiResult.message).to.equal(\"Pet deleted\"));",
+                  "",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{delete_example}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pets/{{created_pet_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pets",
+                "{{created_pet_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - Pet deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pets/3",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets",
+                    "3"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Pet deleted\"\n}"
+            },
+            {
+              "name": "Error - Delete not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pets/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pets",
+                    "999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Pet not found\",\n  \"code\": \"NOT_FOUND\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Action Types",
+      "item": [
+        {
+          "name": "Get Action Types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const selected = pm.variables.replaceIn(pm.request.headers.get(\"x-mock-response-name\"));",
+                  "const expected = {\"Success - Action types\": 200, \"Success - Feed type\": 200, \"Error - Unknown action code\": 400};",
+                  "pm.test(\"HTTP status matches selected example\", () => { pm.expect(expected).to.have.property(selected); pm.response.to.have.status(expected[selected]); });",
+                  "pm.test(\"Response is JSON\", () => { pm.response.to.be.json; pm.response.to.have.header(\"Content-Type\"); });",
+                  "const tamagotchiResult = pm.response.json();",
+                  "if (expected[selected] >= 400) {",
+                  " pm.test(\"Error has message and code\", () => { pm.expect(tamagotchiResult.error).to.be.a(\"string\").and.not.empty; pm.expect(tamagotchiResult.code).to.be.a(\"string\").and.not.empty; });",
+                  "} else {",
+                  "pm.test(\"Action types structure\", () => { pm.expect(tamagotchiResult.action_types).to.be.an(\"array\").and.not.empty; tamagotchiResult.action_types.forEach(t => { pm.expect(t.action_type_id).to.be.a(\"number\"); pm.expect(t.code).to.be.a(\"string\"); pm.expect(t.name).to.be.a(\"string\"); }); if (selected === \"Success - Feed type\") pm.expect(tamagotchiResult.action_types.map(t=>t.code)).to.eql([\"feed\"]); });",
+                  "",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "{{types_example}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/action-types?code={{action_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "action-types"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{action_code}}"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success - Action types",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/action-types?code=all",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "action-types"
+                  ],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "all"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"action_types\": [\n    {\n      \"action_type_id\": 1,\n      \"code\": \"feed\",\n      \"name\": \"Кормление\"\n    },\n    {\n      \"action_type_id\": 2,\n      \"code\": \"water\",\n      \"name\": \"Поение\"\n    },\n    {\n      \"action_type_id\": 3,\n      \"code\": \"play\",\n      \"name\": \"Игра\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - Feed type",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/action-types?code=feed",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "action-types"
+                  ],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "feed"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"action_types\": [\n    {\n      \"action_type_id\": 1,\n      \"code\": \"feed\",\n      \"name\": \"Кормление\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Error - Unknown action code",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/action-types?code=unknown",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "action-types"
+                  ],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "unknown"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Unknown action code\",\n  \"code\": \"VALIDATION_ERROR\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
