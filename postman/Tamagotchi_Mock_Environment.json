@@ -1,0 +1,82 @@
+{
+  "id": "8e07072b-cacf-4ef4-83d2-550feb873178",
+  "name": "Tamagotchi Mock",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "https://e4f8c67c-03a7-4bb9-957e-91f4d3beddff.mock.pstmn.io",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "pet_id",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "created_pet_id",
+      "value": "3",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "action_code",
+      "value": "all",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "login_example",
+      "value": "Success - Login",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "list_example",
+      "value": "Success - With pets",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "create_example",
+      "value": "Success - Pet created",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "update_example",
+      "value": "Success - Pet updated",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "delete_example",
+      "value": "Success - Pet deleted",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "types_example",
+      "value": "Success - Action types",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "color": null,
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-12-08T18:51:28.588Z",
+  "_postman_exported_using": "Postman/12.40.1-261208-0231"
+}
